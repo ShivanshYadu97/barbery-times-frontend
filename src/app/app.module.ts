@@ -20,6 +20,7 @@ import { shopReducer } from './State/Shop/shop.reducer';
 import { barberReducer } from './State/Barber/barber.reducer';
 import { barberAdminReducer } from './State/Barber-Admin/barber-admin.reducer';
 import { customerReducer } from './State/Customer/customer.reducer';
+import { delayReducer } from './State/Delay/delay.reducer';
 
 
 @NgModule({
@@ -41,7 +42,8 @@ import { customerReducer } from './State/Customer/customer.reducer';
       shop: shopReducer,
       barber: barberReducer,
       barberAdmin: barberAdminReducer,
-      customer: customerReducer
+      customer: customerReducer,
+      delay: delayReducer
     })
   ],
 

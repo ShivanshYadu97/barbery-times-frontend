@@ -6,13 +6,8 @@ import { Component, Input } from '@angular/core';
   styleUrls: ['./status-card.component.scss']
 })
 export class StatusCardComponent {
-
-  @Input() icon: string = '';
-
+  @Input() icon = '';
   @Input() value: string | number = '';
-
-  @Input() label: string = '';
-
+  @Input() label = '';
   @Input() type: 'queue' | 'time' = 'queue';
-
 }
