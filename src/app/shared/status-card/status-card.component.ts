@@ -10,4 +10,6 @@ export class StatusCardComponent {
   @Input() value: string | number = '';
   @Input() label = '';
   @Input() type: 'queue' | 'time' = 'queue';
+  @Input() diceRoll = false;
+  @Input() alert = false;
 }

@@ -21,6 +21,7 @@ import { barberReducer } from './State/Barber/barber.reducer';
 import { barberAdminReducer } from './State/Barber-Admin/barber-admin.reducer';
 import { customerReducer } from './State/Customer/customer.reducer';
 import { delayReducer } from './State/Delay/delay.reducer';
+import { estimatedWaitTimeReducer } from './State/EstimatedWaitTime/estimated-wait-time.reducer';
 
 
 @NgModule({
@@ -43,7 +44,8 @@ import { delayReducer } from './State/Delay/delay.reducer';
       barber: barberReducer,
       barberAdmin: barberAdminReducer,
       customer: customerReducer,
-      delay: delayReducer
+      delay: delayReducer,
+      estimatedWaitTime: estimatedWaitTimeReducer
     })
   ],
 

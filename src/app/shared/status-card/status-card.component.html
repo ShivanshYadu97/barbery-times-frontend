@@ -1,7 +1,13 @@
 <div
-  class="flex h-full min-h-[125px] flex-col justify-center rounded-xl bg-gradient-to-br from-indigo-700 via-indigo-800 to-indigo-950 p-3 text-white shadow-md md:min-h-[260px] md:rounded-2xl md:p-5">
+  class="flex h-full min-h-[125px] flex-col justify-center rounded-xl bg-gradient-to-br p-3 text-white shadow-md md:min-h-[260px] md:rounded-2xl md:p-5"
+  [class.from-indigo-700]="!alert"
+  [class.via-indigo-800]="!alert"
+  [class.to-indigo-950]="!alert"
+  [class.from-red-600]="alert"
+  [class.via-red-700]="alert"
+  [class.to-red-950]="alert">
 
-  <div class="flex flex-1 flex-col items-center justify-center">
+  <div class="flex flex-1 flex-col items-center justify-center" [class.dice-roll]="diceRoll">
     <div
       class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/90 text-xl text-indigo-700 md:h-20 md:w-20 md:text-4xl">
       {{ icon }}

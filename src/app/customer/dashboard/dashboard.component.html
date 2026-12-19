@@ -58,11 +58,13 @@
             </app-status-card>
 
 
-            <!-- Estimated Waiting Time -->
-
-            <app-status-card class="block min-w-0" type="time" [icon]="delayEvent?.delayStatus === 'ON' ? '⏳' : '⏱️'"
-                [value]="delayEvent?.delayStatus === 'ON' ? delayTimer : countdown"
-                [label]="delayEvent?.delayStatus === 'ON' ? 'Delay Timer' : 'Estimated Waiting Time'">
+            <!-- Keep the original single timer card; roll between EWT and Delay Timer when delay is ON. -->
+            <app-status-card class="block min-w-0" type="time"
+                [icon]="displayDelayTimer ? '⏳' : '⏱️'"
+                [value]="displayDelayTimer ? delayTimer : countdown"
+                [label]="displayDelayTimer ? 'Delay Timer' : 'Estimated Waiting Time'"
+                [diceRoll]="diceRoll"
+                [alert]="delayEvent?.delayStatus === 'ON'">
             </app-status-card>
 
 
@@ -253,7 +255,7 @@
 
             <div
                 class="mt-1 rounded-lg bg-gradient-to-r from-indigo-800 to-indigo-700 px-2 py-1 text-[12px] font-bold text-white shadow-sm md:mt-2 md:rounded-xl md:px-4 md:py-2 md:text-2xl">
-                {{ countdown }}
+                {{ estimatedWaitEvent?.inQueue ? countdown : '--:--:--' }}
             </div>
 
             <p

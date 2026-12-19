@@ -1,1 +1,28 @@
 /* Status card styles are provided by utility classes in the template. */
+
+.dice-roll {
+  animation: dice-roll 700ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  transform-style: preserve-3d;
+}
+
+@keyframes dice-roll {
+  0% {
+    opacity: 0.2;
+    transform: perspective(500px) rotateX(-90deg) scale(0.85);
+  }
+
+  65% {
+    opacity: 1;
+    transform: perspective(500px) rotateX(12deg) scale(1.03);
+  }
+
+  100% {
+    transform: perspective(500px) rotateX(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dice-roll {
+    animation-duration: 1ms;
+  }
+}

@@ -7,6 +7,6 @@ import { Injectable } from '@angular/core';
 export class TestingService {
 
   // Temporary testing data
-  readonly customerId = 8;
+  readonly customerId = 1;
   readonly shopId = 1;
 }
