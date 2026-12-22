@@ -1,12 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 
 import { ShopService } from 'src/app/State/Shop/shop.service';
 import { ShopState } from 'src/app/State/Shop/shop.reducer';
 
-import { BarberService } from 'src/app/State/Barber/barber.service';
-import { BarberState } from 'src/app/State/Barber/barber.reducer';
+import { BarberAdminService } from 'src/app/State/Barber-Admin/barber-admin.service';
+import { BarberAdminState } from 'src/app/State/Barber-Admin/barber-admin.reducer';
 
 
 @Component({
@@ -36,11 +36,11 @@ export class DashboardComponent implements OnInit {
     {
       key: 'shiftStartedAt',
       label: 'Shift Started at',
-      type: 'text'
+      type: 'date'
     },
 
     {
-      key: 'services',
+      key: 'todayServices',
       label: "Today's Services",
       type: 'text'
     },
@@ -52,7 +52,7 @@ export class DashboardComponent implements OnInit {
     },
 
     {
-      key: 'status',
+      key: 'currentStatus',
       label: 'Current Status',
       type: 'status'
     }
@@ -82,11 +82,11 @@ export class DashboardComponent implements OnInit {
 
     private shopService: ShopService,
 
-    private barberService: BarberService,
+    private barberAdminService: BarberAdminService,
 
     private store: Store<{
       shop: ShopState;
-      barber: BarberState;
+      barberAdmin: BarberAdminState;
     }>
 
   ) {
@@ -102,7 +102,12 @@ export class DashboardComponent implements OnInit {
     // Barber Store
 
     this.barbers$ = this.store.select(
-      state => state.barber.barbers
+      state => state.barberAdmin.barbers
+    ).pipe(
+      map((barbers) => barbers.map((barber) => ({
+        ...barber,
+        initials: this.getInitials(barber.name)
+      })))
     );
 
   }
@@ -137,12 +142,22 @@ export class DashboardComponent implements OnInit {
         // LOAD BARBERS OF THIS SHOP
         // ==========================================
 
-        this.barberService.getBarbers(this.shopId);
+        this.barberAdminService.getBarberStatusByShop(this.shopId);
 
       }
 
     });
 
+  }
+
+
+  private getInitials(name: string): string {
+    return (name || '')
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join('');
   }
 
 

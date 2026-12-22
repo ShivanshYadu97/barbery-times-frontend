@@ -16,7 +16,23 @@ import {
   updateBarberAdminServiceFailure,
 
   deleteBarberAdminServiceSuccess,
-  deleteBarberAdminServiceFailure
+  deleteBarberAdminServiceFailure,
+
+  getBarberAdminBarbers,
+  getBarberAdminBarbersSuccess,
+  getBarberAdminBarbersFailure,
+
+  createBarberAdminBarber,
+  createBarberAdminBarberSuccess,
+  createBarberAdminBarberFailure,
+
+  updateBarberAdminBarber,
+  updateBarberAdminBarberSuccess,
+  updateBarberAdminBarberFailure,
+
+  deleteBarberAdminBarber,
+  deleteBarberAdminBarberSuccess,
+  deleteBarberAdminBarberFailure
 } from './barber-admin.action';
 
 @Injectable({
@@ -199,6 +215,258 @@ export class BarberAdminService {
 
         return of(
           deleteBarberAdminServiceFailure({
+            error: error?.error?.message || error?.message
+          })
+        );
+
+      })
+
+    ).subscribe((action) => {
+
+      this.store.dispatch(action);
+
+    });
+  }
+
+
+  // ===============================
+  // GET BARBERS BY SHOP
+  // ===============================
+
+  getBarbersByShop(shopId: number) {
+
+    this.store.dispatch(
+      getBarberAdminBarbers({ shopId })
+    );
+
+    const url =
+      `${this.API_BASE_URL}/api/barbers/shop/${shopId}`;
+
+    return this.http.get<any[]>(url).pipe(
+
+      map((data: any[]) => {
+
+        console.log('Barber admin barbers:', data);
+
+        return getBarberAdminBarbersSuccess({
+          payload: data
+        });
+
+      }),
+
+      catchError((error: any) => {
+
+        console.error(
+          'Get barber admin barbers error:',
+          error
+        );
+
+        return of(
+          getBarberAdminBarbersFailure({
+            error: error?.error?.message || error?.message
+          })
+        );
+
+      })
+
+    ).subscribe((action) => {
+
+      this.store.dispatch(action);
+
+    });
+  }
+
+
+  // ===============================
+  // GET BARBER STATUS FOR DASHBOARD
+  // ===============================
+
+  getBarberStatusByShop(shopId: number) {
+
+    this.store.dispatch(
+      getBarberAdminBarbers({ shopId })
+    );
+
+    const url =
+      `${this.API_BASE_URL}/api/barbers/shop/${shopId}/status`;
+
+    return this.http.get<any[]>(url).pipe(
+
+      map((data: any[]) => {
+
+        console.log('Barber dashboard status:', data);
+
+        return getBarberAdminBarbersSuccess({
+          payload: data
+        });
+
+      }),
+
+      catchError((error: any) => {
+
+        console.error(
+          'Get barber dashboard status error:',
+          error
+        );
+
+        return of(
+          getBarberAdminBarbersFailure({
+            error: error?.error?.message || error?.message
+          })
+        );
+
+      })
+
+    ).subscribe((action) => {
+
+      this.store.dispatch(action);
+
+    });
+  }
+
+
+  // ===============================
+  // CREATE BARBER
+  // ===============================
+
+  createBarber(
+    shopId: number,
+    reqData: any
+  ) {
+
+    this.store.dispatch(
+      createBarberAdminBarber({
+        shopId,
+        payload: reqData
+      })
+    );
+
+    const url =
+      `${this.API_BASE_URL}/api/barbers/shop/${shopId}`;
+
+    return this.http.post(url, reqData).pipe(
+
+      map((data: any) => {
+
+        console.log('Barber created:', data);
+
+        return createBarberAdminBarberSuccess({
+          payload: data
+        });
+
+      }),
+
+      catchError((error: any) => {
+
+        console.error(
+          'Create barber error:',
+          error
+        );
+
+        return of(
+          createBarberAdminBarberFailure({
+            error: error?.error?.message || error?.message
+          })
+        );
+
+      })
+
+    ).subscribe((action) => {
+
+      this.store.dispatch(action);
+
+    });
+  }
+
+
+  // ===============================
+  // UPDATE BARBER
+  // ===============================
+
+  updateBarber(
+    barberId: number,
+    reqData: any
+  ) {
+
+    this.store.dispatch(
+      updateBarberAdminBarber({
+        barberId,
+        payload: reqData
+      })
+    );
+
+    const url =
+      `${this.API_BASE_URL}/api/barbers/${barberId}`;
+
+    return this.http.put(url, reqData).pipe(
+
+      map((data: any) => {
+
+        console.log('Barber updated:', data);
+
+        return updateBarberAdminBarberSuccess({
+          payload: data
+        });
+
+      }),
+
+      catchError((error: any) => {
+
+        console.error(
+          'Update barber error:',
+          error
+        );
+
+        return of(
+          updateBarberAdminBarberFailure({
+            error: error?.error?.message || error?.message
+          })
+        );
+
+      })
+
+    ).subscribe((action) => {
+
+      this.store.dispatch(action);
+
+    });
+  }
+
+
+  // ===============================
+  // DELETE / DEACTIVATE BARBER
+  // ===============================
+
+  deleteBarber(barberId: number) {
+
+    this.store.dispatch(
+      deleteBarberAdminBarber({ barberId })
+    );
+
+    const url =
+      `${this.API_BASE_URL}/api/barbers/${barberId}`;
+
+    return this.http.delete(url).pipe(
+
+      map(() => {
+
+        console.log('Barber deactivated:', barberId);
+
+        return deleteBarberAdminBarberSuccess({
+          barberId
+        });
+
+      }),
+
+      catchError((error: any) => {
+
+        console.error(
+          'Deactivate barber error:',
+          error
+        );
+
+        return of(
+          deleteBarberAdminBarberFailure({
             error: error?.error?.message || error?.message
           })
         );

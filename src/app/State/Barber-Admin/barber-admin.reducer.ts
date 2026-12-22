@@ -15,17 +15,35 @@ import {
 
   deleteBarberAdminService,
   deleteBarberAdminServiceSuccess,
-  deleteBarberAdminServiceFailure
+  deleteBarberAdminServiceFailure,
+
+  getBarberAdminBarbers,
+  getBarberAdminBarbersSuccess,
+  getBarberAdminBarbersFailure,
+
+  createBarberAdminBarber,
+  createBarberAdminBarberSuccess,
+  createBarberAdminBarberFailure,
+
+  updateBarberAdminBarber,
+  updateBarberAdminBarberSuccess,
+  updateBarberAdminBarberFailure,
+
+  deleteBarberAdminBarber,
+  deleteBarberAdminBarberSuccess,
+  deleteBarberAdminBarberFailure
 } from './barber-admin.action';
 
 export interface BarberAdminState {
   services: any[];
+  barbers: any[];
   loading: boolean;
   error: any;
 }
 
 export const initialState: BarberAdminState = {
   services: [],
+  barbers: [],
   loading: false,
   error: null
 };
@@ -131,6 +149,108 @@ export const barberAdminReducer = createReducer(
   })),
 
   on(deleteBarberAdminServiceFailure, (state, { error }) => ({
+    ...state,
+    loading: false,
+    error
+  })),
+
+
+  // ===============================
+  // GET BARBERS BY SHOP
+  // ===============================
+
+  on(getBarberAdminBarbers, (state) => ({
+    ...state,
+    loading: true,
+    error: null
+  })),
+
+  on(getBarberAdminBarbersSuccess, (state, { payload }) => ({
+    ...state,
+    barbers: payload,
+    loading: false,
+    error: null
+  })),
+
+  on(getBarberAdminBarbersFailure, (state, { error }) => ({
+    ...state,
+    loading: false,
+    error
+  })),
+
+
+  // ===============================
+  // CREATE BARBER
+  // ===============================
+
+  on(createBarberAdminBarber, (state) => ({
+    ...state,
+    loading: true,
+    error: null
+  })),
+
+  on(createBarberAdminBarberSuccess, (state, { payload }) => ({
+    ...state,
+    barbers: [...state.barbers, payload],
+    loading: false,
+    error: null
+  })),
+
+  on(createBarberAdminBarberFailure, (state, { error }) => ({
+    ...state,
+    loading: false,
+    error
+  })),
+
+
+  // ===============================
+  // UPDATE BARBER
+  // ===============================
+
+  on(updateBarberAdminBarber, (state) => ({
+    ...state,
+    loading: true,
+    error: null
+  })),
+
+  on(updateBarberAdminBarberSuccess, (state, { payload }) => ({
+    ...state,
+    barbers: state.barbers.map((barber) =>
+      barber.id === payload.id ? payload : barber
+    ),
+    loading: false,
+    error: null
+  })),
+
+  on(updateBarberAdminBarberFailure, (state, { error }) => ({
+    ...state,
+    loading: false,
+    error
+  })),
+
+
+  // ===============================
+  // DELETE / DEACTIVATE BARBER
+  // ===============================
+
+  on(deleteBarberAdminBarber, (state) => ({
+    ...state,
+    loading: true,
+    error: null
+  })),
+
+  on(deleteBarberAdminBarberSuccess, (state, { barberId }) => ({
+    ...state,
+    barbers: state.barbers.map((barber) =>
+      barber.id === barberId
+        ? { ...barber, active: false, shiftActive: false }
+        : barber
+    ),
+    loading: false,
+    error: null
+  })),
+
+  on(deleteBarberAdminBarberFailure, (state, { error }) => ({
     ...state,
     loading: false,
     error

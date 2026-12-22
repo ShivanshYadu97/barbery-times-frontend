@@ -81,3 +81,89 @@ export const deleteBarberAdminServiceFailure = createAction(
   '[Barber Admin] Delete Service Failure',
   props<{ error: any }>()
 );
+
+
+// ===============================
+// GET BARBERS BY SHOP
+// ===============================
+
+export const getBarberAdminBarbers = createAction(
+  '[Barber Admin] Get Barbers',
+  props<{ shopId: number }>()
+);
+
+export const getBarberAdminBarbersSuccess = createAction(
+  '[Barber Admin] Get Barbers Success',
+  props<{ payload: any[] }>()
+);
+
+export const getBarberAdminBarbersFailure = createAction(
+  '[Barber Admin] Get Barbers Failure',
+  props<{ error: any }>()
+);
+
+
+// ===============================
+// CREATE BARBER
+// ===============================
+
+export const createBarberAdminBarber = createAction(
+  '[Barber Admin] Create Barber',
+  props<{
+    shopId: number;
+    payload: any;
+  }>()
+);
+
+export const createBarberAdminBarberSuccess = createAction(
+  '[Barber Admin] Create Barber Success',
+  props<{ payload: any }>()
+);
+
+export const createBarberAdminBarberFailure = createAction(
+  '[Barber Admin] Create Barber Failure',
+  props<{ error: any }>()
+);
+
+
+// ===============================
+// UPDATE BARBER
+// ===============================
+
+export const updateBarberAdminBarber = createAction(
+  '[Barber Admin] Update Barber',
+  props<{
+    barberId: number;
+    payload: any;
+  }>()
+);
+
+export const updateBarberAdminBarberSuccess = createAction(
+  '[Barber Admin] Update Barber Success',
+  props<{ payload: any }>()
+);
+
+export const updateBarberAdminBarberFailure = createAction(
+  '[Barber Admin] Update Barber Failure',
+  props<{ error: any }>()
+);
+
+
+// ===============================
+// DELETE / DEACTIVATE BARBER
+// ===============================
+
+export const deleteBarberAdminBarber = createAction(
+  '[Barber Admin] Delete Barber',
+  props<{ barberId: number }>()
+);
+
+export const deleteBarberAdminBarberSuccess = createAction(
+  '[Barber Admin] Delete Barber Success',
+  props<{ barberId: number }>()
+);
+
+export const deleteBarberAdminBarberFailure = createAction(
+  '[Barber Admin] Delete Barber Failure',
+  props<{ error: any }>()
+);

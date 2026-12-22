@@ -44,7 +44,15 @@
             *ngIf="column.type === 'text'"
             class="text-gray-600"
           >
-            {{ row[column.key] }}
+            {{ row[column.key] ?? '—' }}
+          </span>
+
+          <!-- Date / time -->
+          <span
+            *ngIf="column.type === 'date'"
+            class="whitespace-nowrap text-gray-600"
+          >
+            {{ row[column.key] ? (row[column.key] | date:'MMM d, h:mm a') : '—' }}
           </span>
 
           <!-- Rating -->
@@ -66,7 +74,8 @@
             *ngIf="column.type === 'status'"
             class="inline-block whitespace-nowrap rounded-lg px-2 py-1 text-[9px] font-semibold md:rounded-xl md:px-4 md:py-2 md:text-sm"
             [ngClass]="{
-              'bg-green-50 text-green-700': row[column.key] === 'Working',
+              'bg-green-50 text-green-700': row[column.key] === 'Working' || row[column.key] === 'On-Shift',
+              'bg-red-50 text-red-700': row[column.key] === 'Off-Shift',
               'bg-orange-50 text-orange-700': row[column.key] === 'Break',
               'bg-indigo-50 text-indigo-700': row[column.key] === 'Day Off'
             }"
