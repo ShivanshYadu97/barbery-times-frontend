@@ -1,0 +1,35 @@
+<aside class="flex min-h-screen w-64 flex-col bg-gradient-to-b from-indigo-950 to-indigo-900 text-white">
+  <div class="flex h-20 items-center gap-3 border-b border-white/10 px-6">
+    <span class="text-3xl" aria-hidden="true">✂️</span>
+    <div>
+      <h1 class="text-lg font-bold">Barbery Times</h1>
+      <p class="text-xs text-indigo-200">Platform control</p>
+    </div>
+  </div>
+
+  <nav class="flex-1 space-y-2 px-3 py-6" aria-label="Super Admin navigation">
+    <a routerLink="/super-admin/dashboard" routerLinkActive="bg-indigo-600 text-white"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-indigo-100 transition hover:bg-white/10">
+      <span>⌂</span><span>Overview</span>
+    </a>
+    <a routerLink="/super-admin/shops" routerLinkActive="bg-indigo-600 text-white"
+      class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-indigo-100 transition hover:bg-white/10">
+      <span>🏪</span><span>Shops</span>
+    </a>
+    <a *ngFor="let item of navItems"
+      class="flex cursor-default items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-indigo-100/90 hover:bg-white/10">
+      <span>{{ item.icon }}</span><span>{{ item.label }}</span>
+    </a>
+  </nav>
+
+  <div class="border-t border-white/10 p-4">
+    <div class="flex items-center gap-3 rounded-xl bg-white/10 p-3">
+      <div class="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-500 font-bold">SA</div>
+      <div class="min-w-0">
+        <p class="truncate text-sm font-semibold">{{ testingService.superAdminName }}</p>
+        <p class="text-xs text-indigo-200">Platform Admin</p>
+      </div>
+    </div>
+  </div>
+</aside>

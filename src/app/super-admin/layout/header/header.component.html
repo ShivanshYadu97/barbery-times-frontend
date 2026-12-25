@@ -1,0 +1,20 @@
+<header class="flex h-20 items-center justify-between border-b border-gray-200 bg-white px-4 sm:px-6 lg:px-8">
+  <div>
+    <h1 class="text-lg font-bold text-gray-900 sm:text-xl">{{ title }}</h1>
+    <p class="mt-1 hidden text-sm text-gray-500 sm:block">{{ subtitle }}</p>
+  </div>
+
+  <div class="flex items-center gap-3 sm:gap-5">
+    <button type="button" aria-label="Notifications"
+      class="relative flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 text-lg text-gray-600 hover:bg-gray-50">
+      🔔<span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-indigo-600"></span>
+    </button>
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">SA</div>
+      <div class="hidden sm:block">
+        <p class="text-sm font-semibold text-gray-900">{{ testingService.superAdminName }}</p>
+        <p class="text-xs text-gray-500">Super Admin</p>
+      </div>
+    </div>
+  </div>
+</header>

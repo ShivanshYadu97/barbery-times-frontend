@@ -74,9 +74,9 @@
             *ngIf="column.type === 'status'"
             class="inline-block whitespace-nowrap rounded-lg px-2 py-1 text-[9px] font-semibold md:rounded-xl md:px-4 md:py-2 md:text-sm"
             [ngClass]="{
-              'bg-green-50 text-green-700': row[column.key] === 'Working' || row[column.key] === 'On-Shift',
-              'bg-red-50 text-red-700': row[column.key] === 'Off-Shift',
-              'bg-orange-50 text-orange-700': row[column.key] === 'Break',
+              'bg-green-50 text-green-700': row[column.key] === 'Working' || row[column.key] === 'On-Shift' || row[column.key] === 'Active',
+              'bg-red-50 text-red-700': row[column.key] === 'Off-Shift' || row[column.key] === 'Suspended' || row[column.key] === 'Closed',
+              'bg-orange-50 text-orange-700': row[column.key] === 'Break' || row[column.key] === 'Pending',
               'bg-indigo-50 text-indigo-700': row[column.key] === 'Day Off'
             }"
           >

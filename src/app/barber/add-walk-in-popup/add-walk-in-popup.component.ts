@@ -25,6 +25,7 @@ import {
   CustomerService,
   CreateCustomerRequest
 } from 'src/app/State/Customer/customer.service';
+import { TestingService } from 'src/app/State/Customer/testing.service';
 
 type WalkInStep =
   | 'METHOD'
@@ -49,8 +50,9 @@ export class AddWalkInPopupComponent implements OnInit, OnDestroy {
 
   currentStep: WalkInStep = 'METHOD';
 
-  // Temporary hardcoded shop ID
-  private readonly shopId = 1;
+  private get shopId(): number {
+    return this.testingService.shopId;
+  }
 
   mobileNumber = '';
   customerName = '';
@@ -75,6 +77,7 @@ export class AddWalkInPopupComponent implements OnInit, OnDestroy {
 
   constructor(
     private customerService: CustomerService,
+    private testingService: TestingService,
     private store: Store<{ customer: CustomerState }>,
     private router: Router
   ) { }
@@ -98,7 +101,7 @@ export class AddWalkInPopupComponent implements OnInit, OnDestroy {
         this.servicesError = state.servicesError ?? '';
       });
 
-    // Shop ID 1 ki services load karo
+    // Load services for the configured test shop.
     this.loadServices();
   }
 
@@ -339,7 +342,7 @@ export class AddWalkInPopupComponent implements OnInit, OnDestroy {
     const queueData = {
       shopId: this.shopId,
       customerId: this.customerId,
-      barberId: 1,
+      barberId: this.testingService.barberId,
       serviceIds: selectedServices.map(service => service.id),
       entryType: 'WALK_IN' as const
     };

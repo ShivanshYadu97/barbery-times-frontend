@@ -4,6 +4,7 @@ import { Store } from '@ngrx/store';
 import { catchError, map, of } from 'rxjs';
 
 import {
+  getShopsRequest,
   getShopsSuccess,
   getShopsFailure,
   updateShopStatusSuccess,
@@ -28,6 +29,8 @@ export class ShopService {
 
   // Get all shops
   getShops() {
+
+    this.store.dispatch(getShopsRequest());
 
     const url = `${this.API_BASE_URL}/api/shops`;
 

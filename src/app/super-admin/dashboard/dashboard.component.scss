@@ -1,0 +1,23 @@
+.chart-grid line {
+  stroke: #e5e7eb;
+  stroke-width: 1;
+}
+
+.chart-area {
+  fill: url(#platformActivityGradient);
+  fill: rgba(99, 102, 241, 0.12);
+}
+
+.chart-line {
+  fill: none;
+  stroke: #4f46e5;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart-dot {
+  fill: #fff;
+  stroke: #4f46e5;
+  stroke-width: 3;
+}

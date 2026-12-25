@@ -9,6 +9,7 @@ import { Subscription } from 'rxjs';
 
 import { BarberService } from 'src/app/State/Barber/barber.service';
 import { BarberState } from 'src/app/State/Barber/barber.reducer';
+import { TestingService } from 'src/app/State/Customer/testing.service';
 
 import {
   startServiceRequest,
@@ -24,12 +25,13 @@ import {
 })
 export class DashboardComponent implements OnInit, OnDestroy {
 
-  // ==========================================
-  // TEMPORARY SHOP / BARBER IDs
-  // ==========================================
+  get shopId(): number {
+    return this.testingService.shopId;
+  }
 
-  shopId: number = 1;
-  barberId: number = 1;
+  get barberId(): number {
+    return this.testingService.barberId;
+  }
 
 
   // ==========================================
@@ -81,6 +83,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   constructor(
     private barberService: BarberService,
+    public testingService: TestingService,
     private store: Store<{ barber: BarberState }>
   ) { }
 

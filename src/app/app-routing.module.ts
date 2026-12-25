@@ -10,6 +10,13 @@ const routes: Routes = [
       ),
   },
   {
+    path: 'super-admin',
+    loadChildren: () =>
+      import('./super-admin/super-admin.module').then(
+        (m) => m.SuperAdminModule
+      ),
+  },
+  {
     path: '',
     redirectTo: 'barber-admin/dashboard',
     pathMatch: 'full',

@@ -37,6 +37,18 @@ import { EstimatedWaitTimeState } from 'src/app/State/EstimatedWaitTime/estimate
 })
 export class DashboardComponent implements OnInit, OnDestroy {
 
+  get customerName(): string {
+    return this.testingService.customerName;
+  }
+
+  get shopName(): string {
+    return this.testingService.shopName;
+  }
+
+  get barberName(): string {
+    return this.testingService.barberName;
+  }
+
   get shopId(): number {
     return this.testingService.shopId;
   }

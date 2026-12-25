@@ -1,0 +1,57 @@
+<div class="space-y-5 lg:space-y-6">
+  <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:gap-4">
+    <app-dashboard-card *ngFor="let stat of stats"
+      [icon]="stat.icon" [title]="stat.title" [value]="stat.value" [subtitle]="stat.subtitle">
+    </app-dashboard-card>
+  </section>
+
+  <section class="grid grid-cols-1 gap-4 xl:grid-cols-[1.35fr_0.85fr]">
+    <article class="min-w-0 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-gray-900">Platform Activity</h2>
+        <span class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600">Last 7 Days</span>
+      </div>
+
+      <div class="overflow-hidden">
+        <svg viewBox="0 0 600 220" class="h-56 w-full" role="img" aria-label="Platform activity trend over the last seven days">
+          <g class="chart-grid">
+            <line x1="24" y1="30" x2="576" y2="30"></line>
+            <line x1="24" y1="72" x2="576" y2="72"></line>
+            <line x1="24" y1="114" x2="576" y2="114"></line>
+            <line x1="24" y1="156" x2="576" y2="156"></line>
+            <line x1="24" y1="180" x2="576" y2="180"></line>
+          </g>
+          <polygon [attr.points]="activityAreaPoints" class="chart-area"></polygon>
+          <polyline [attr.points]="activityPoints" class="chart-line"></polyline>
+          <circle *ngFor="let point of activityChartDots"
+            [attr.cx]="point.x" [attr.cy]="point.y" r="4" class="chart-dot"></circle>
+        </svg>
+        <div class="-mt-1 grid grid-cols-7 text-center text-xs font-medium text-gray-500">
+          <span *ngFor="let day of testingService.superAdminActivityDays">{{ day }}</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+      <h2 class="mb-3 text-lg font-bold text-gray-900">Recent Activity</h2>
+      <div class="divide-y divide-gray-100">
+        <div *ngFor="let activity of testingService.superAdminRecentActivity" class="flex items-center gap-3 py-3 first:pt-1 last:pb-1">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg">{{ activity.icon }}</span>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-semibold text-gray-900">{{ activity.title }}</p>
+            <p class="truncate text-xs text-gray-500">{{ activity.detail }}</p>
+          </div>
+          <span class="shrink-0 text-xs text-gray-400">{{ activity.time }}</span>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+    <div class="mb-3 flex items-center justify-between">
+      <h2 class="text-lg font-bold text-gray-900">Recently Added Shops</h2>
+      <span class="text-xs font-semibold text-indigo-600">{{ testingService.superAdminRecentShops.length }} shops</span>
+    </div>
+    <app-dashboard-table [columns]="shopColumns" [data]="testingService.superAdminRecentShops"></app-dashboard-table>
+  </section>
+</div>

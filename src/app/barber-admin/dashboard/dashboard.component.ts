@@ -7,6 +7,7 @@ import { ShopState } from 'src/app/State/Shop/shop.reducer';
 
 import { BarberAdminService } from 'src/app/State/Barber-Admin/barber-admin.service';
 import { BarberAdminState } from 'src/app/State/Barber-Admin/barber-admin.reducer';
+import { TestingService } from 'src/app/State/Customer/testing.service';
 
 
 @Component({
@@ -77,12 +78,21 @@ export class DashboardComponent implements OnInit {
 
   isShopOpen: boolean = false;
 
+  get adminName(): string {
+    return this.testingService.barberAdminName;
+  }
+
+  get dashboardStats() {
+    return this.testingService.barberAdminDashboardStats;
+  }
+
 
   constructor(
 
     private shopService: ShopService,
 
     private barberAdminService: BarberAdminService,
+    private testingService: TestingService,
 
     private store: Store<{
       shop: ShopState;
@@ -131,7 +141,9 @@ export class DashboardComponent implements OnInit {
 
       if (shops.length > 0) {
 
-        const shop = shops[0];
+        const shop = shops.find(
+          (candidate) => Number(candidate.id) === this.testingService.shopId
+        ) ?? shops[0];
 
         this.shopId = shop.id;
 

@@ -3,7 +3,7 @@
   <!-- Welcome / Page Intro -->
   <section>
     <h1 class="text-2xl font-bold text-gray-900">
-      Welcome back, Rohit! 👋
+      Welcome back, {{ adminName.split(' ')[0] }}! 👋
     </h1>
 
     <p class="mt-1 text-gray-500">
@@ -57,24 +57,24 @@
   <section class="grid grid-cols-2 gap-3 md:gap-5">
 
     <!-- Current Walk-In Queue -->
-    <app-dashboard-card icon="👥" title="Current Walk-In Queue" value="8" actionText="View Queue →">
+    <app-dashboard-card icon="👥" title="Current Walk-In Queue" [value]="dashboardStats.walkInQueue" actionText="View Queue →">
     </app-dashboard-card>
 
     <!-- Current Online Queue -->
-    <app-dashboard-card icon="📱" title="Current Online Queue" value="5" actionText="View Queue →">
+    <app-dashboard-card icon="📱" title="Current Online Queue" [value]="dashboardStats.onlineQueue" actionText="View Queue →">
     </app-dashboard-card>
 
     <!-- Today's Appointments -->
-    <app-dashboard-card icon="📅" title="Today's Appointments" value="24" actionText="View Appointments →">
+    <app-dashboard-card icon="📅" title="Today's Appointments" [value]="dashboardStats.appointments" actionText="View Appointments →">
     </app-dashboard-card>
 
     <!-- Today's Revenue -->
-    <app-dashboard-card icon="₹" title="Today's Revenue" value="₹18,750" subtitle="↑ 12.5% vs yesterday"
+    <app-dashboard-card icon="₹" title="Today's Revenue" [value]="dashboardStats.revenue" [subtitle]="dashboardStats.revenueComparison"
       actionText="View Revenue →">
     </app-dashboard-card>
 
     <!-- Average Rating -->
-    <app-dashboard-card icon="☆" title="Avg. Rating" value="4.8" subtitle="★★★★★ From 186 reviews">
+    <app-dashboard-card icon="☆" title="Avg. Rating" [value]="dashboardStats.averageRating" [subtitle]="dashboardStats.ratingReviews">
     </app-dashboard-card>
 
   </section>
