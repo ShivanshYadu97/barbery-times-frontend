@@ -6,11 +6,13 @@ import { ShopState } from 'src/app/State/Shop/shop.reducer';
 import { TestingService } from 'src/app/State/Customer/testing.service';
 
 interface ShopRow {
+  shopId?: number;
   name: string;
   owner: string;
   city: string;
   barbers: number;
   status: string;
+  isOpen: boolean;
   initials: string;
 }
 
@@ -38,6 +40,8 @@ export class ShopsComponent implements OnInit, OnDestroy {
   readonly pageSize = 5;
 
   showAddShopDialog = false;
+  selectedShop: ShopRow | null = null;
+  editingShop: ShopRow | null = null;
   newShop = { name: '', owner: '', city: '', barbers: 1 };
   private shopSubscription = new Subscription();
 
@@ -52,6 +56,15 @@ export class ShopsComponent implements OnInit, OnDestroy {
       this.loading = state.loading;
       this.error = state.error ? String(state.error) : '';
       this.shops = (state.shops ?? []).map((shop) => this.mapShop(shop));
+      if (this.selectedShop && this.editingShop && state.error) {
+        this.editingShop.isOpen = this.selectedShop.isOpen;
+      } else if (this.selectedShop && !state.loading) {
+        const updatedShop = this.shops.find((shop) => shop.shopId === this.selectedShop?.shopId);
+        if (updatedShop) {
+          this.selectedShop = { ...updatedShop };
+          this.editingShop = { ...this.editingShop, isOpen: updatedShop.isOpen } as ShopRow;
+        }
+      }
       this.currentPage = Math.min(this.currentPage, this.pageCount);
     });
 
@@ -133,17 +146,45 @@ export class ShopsComponent implements OnInit, OnDestroy {
       .join('');
 
     return {
+      shopId: Number(shop?.id ?? shop?.shopId) || undefined,
       name,
       owner: String(owner),
       city: String(city),
       barbers: Number(shop?.barberCount ?? shop?.barbers?.length ?? 0),
       status,
+      isOpen: Boolean(shop?.isOpen ?? shop?.open ?? status === 'Active'),
       initials
     };
   }
 
   updateFilters(): void {
     this.currentPage = 1;
+  }
+
+  openShop(shop: ShopRow): void {
+    this.selectedShop = { ...shop };
+    this.editingShop = { ...shop };
+  }
+
+  backToList(): void {
+    this.selectedShop = null;
+    this.editingShop = null;
+  }
+
+  saveShopDetails(): void {
+    if (!this.selectedShop || !this.editingShop) return;
+    this.shops = this.shops.map((shop) => shop.shopId === this.selectedShop?.shopId
+      ? { ...this.editingShop! }
+      : shop);
+    this.selectedShop = { ...this.editingShop };
+  }
+
+  toggleShopStatus(): void {
+    if (!this.editingShop) return;
+    this.editingShop.isOpen = !this.editingShop.isOpen;
+    if (this.editingShop.shopId !== undefined) {
+      this.shopService.updateShopStatus(this.editingShop.shopId, this.editingShop.isOpen);
+    }
   }
 
   openAddShopDialog(): void {
@@ -160,7 +201,7 @@ export class ShopsComponent implements OnInit, OnDestroy {
     const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0].toUpperCase()).join('');
 
     this.shops = [
-      { ...this.newShop, name, owner, city, status: 'Pending', initials },
+      { ...this.newShop, name, owner, city, status: 'Pending', isOpen: false, initials },
       ...this.shops
     ];
     this.currentPage = 1;

@@ -50,12 +50,13 @@
   </section>
 
   <section *ngIf="!loading && !error" class="overflow-hidden rounded-2xl border border-gray-200 bg-white p-3 shadow-sm sm:p-5">
-    <div class="mb-3 flex items-center justify-between px-1">
-      <h2 class="text-lg font-bold text-gray-900">All Shops</h2>
-      <span class="text-xs font-medium text-gray-500">{{ filteredShops.length }} results</span>
-    </div>
-
-    <app-dashboard-table [columns]="columns" [data]="visibleShops"></app-dashboard-table>
+    <ng-container *ngIf="!selectedShop; else shopDetails">
+      <div class="mb-3 flex items-center justify-between px-1">
+        <h2 class="text-lg font-bold text-gray-900">All Shops</h2>
+        <span class="text-xs font-medium text-gray-500">{{ filteredShops.length }} results · select a row to view details</span>
+      </div>
+      <app-dashboard-table [columns]="columns" [data]="visibleShops" [clickableRows]="true"
+        (rowSelected)="openShop($event)"></app-dashboard-table>
 
     <div *ngIf="filteredShops.length === 0" class="py-10 text-center text-sm text-gray-500">
       No shops match your search or filters.
@@ -75,6 +76,52 @@
           class="rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40">Next</button>
       </nav>
     </div>
+    </ng-container>
+
+    <ng-template #shopDetails>
+      <ng-container *ngIf="editingShop as shop">
+        <div class="mb-5 flex items-center justify-between gap-3">
+          <div>
+            <button type="button" (click)="backToList()" class="mb-2 text-sm font-semibold text-indigo-600 hover:text-indigo-800">← Back to All Shops</button>
+            <h2 class="text-xl font-bold text-gray-900">Edit {{ shop.name }}</h2>
+            <p class="mt-1 text-sm text-gray-500">Update this shop's profile details.</p>
+          </div>
+          <span class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">Shop details</span>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+          <label class="text-sm font-medium text-gray-700">Shop name
+            <input [(ngModel)]="shop.name" class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 focus:border-indigo-400 focus:outline-none">
+          </label>
+          <label class="text-sm font-medium text-gray-700">Owner
+            <input [(ngModel)]="shop.owner" class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 focus:border-indigo-400 focus:outline-none">
+          </label>
+          <label class="text-sm font-medium text-gray-700">City
+            <input [(ngModel)]="shop.city" class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 focus:border-indigo-400 focus:outline-none">
+          </label>
+          <label class="text-sm font-medium text-gray-700">Barbers
+            <input [(ngModel)]="shop.barbers" type="number" min="0" class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 focus:border-indigo-400 focus:outline-none">
+          </label>
+          <div class="text-sm font-medium text-gray-700">
+            <p class="mb-1.5">Shop Status</p>
+            <button type="button" (click)="toggleShopStatus()" [attr.aria-pressed]="shop.isOpen"
+              [attr.aria-label]="shop.isOpen ? 'Close Shop' : 'Open Shop'"
+              class="relative h-8 w-24 overflow-hidden rounded-full p-1 shadow-sm transition-colors duration-300 ease-in-out md:h-10 md:w-28"
+              [ngClass]="shop.isOpen ? 'bg-gradient-to-r from-green-500 to-green-400' : 'bg-gradient-to-r from-red-600 to-red-500'">
+              <span class="absolute left-1 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-gray-100 shadow-md transition-transform duration-300 ease-in-out"
+                [ngClass]="shop.isOpen ? 'translate-x-16 md:translate-x-[4.5rem]' : 'translate-x-0'"></span>
+              <span class="absolute inset-0 flex items-center whitespace-nowrap text-[7px] font-bold text-white transition-all duration-300 ease-in-out md:text-[9px]"
+                [ngClass]="shop.isOpen ? 'justify-start pl-3 md:pl-4' : 'justify-end pr-3 md:pr-4'">
+                {{ shop.isOpen ? 'SHOP OPEN' : 'SHOP CLOSE' }}
+              </span>
+            </button>
+          </div>
+        </div>
+        <div class="mt-6 flex justify-end gap-2 border-t border-gray-100 pt-4">
+          <button type="button" (click)="backToList()" class="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700">Back</button>
+          <button type="button" (click)="saveShopDetails()" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Save changes</button>
+        </div>
+      </ng-container>
+    </ng-template>
   </section>
 </div>
 

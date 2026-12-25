@@ -16,7 +16,8 @@
     <!-- Table Body -->
     <tbody class="divide-y divide-gray-100">
 
-      <tr *ngFor="let row of data">
+      <tr *ngFor="let row of data" (click)="clickableRows && rowSelected.emit(row)"
+        [class.cursor-pointer]="clickableRows" [class.hover:bg-indigo-50]="clickableRows">
 
         <td
           *ngFor="let column of columns"

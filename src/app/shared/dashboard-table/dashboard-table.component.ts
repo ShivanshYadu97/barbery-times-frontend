@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'app-dashboard-table',
@@ -14,5 +14,7 @@ export class DashboardTableComponent {
 }[] = [];
 
   @Input() data: any[] = [];
+  @Input() clickableRows = false;
+  @Output() rowSelected = new EventEmitter<any>();
 
 }
