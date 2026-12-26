@@ -56,7 +56,7 @@
         <span class="text-xs font-medium text-gray-500">{{ filteredShops.length }} results · select a row to view details</span>
       </div>
       <app-dashboard-table [columns]="columns" [data]="visibleShops" [clickableRows]="true"
-        (rowSelected)="openShop($event)"></app-dashboard-table>
+        (rowSelected)="openShop($event)" (actionClicked)="handleShopTableAction($event)"></app-dashboard-table>
 
     <div *ngIf="filteredShops.length === 0" class="py-10 text-center text-sm text-gray-500">
       No shops match your search or filters.
@@ -122,19 +122,9 @@
           </div>
           <span class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">Shop details</span>
         </div>
-        <div class="grid gap-4 md:grid-cols-2">
-          <label class="text-sm font-medium text-gray-700">Shop name
-            <input [(ngModel)]="shop.name" class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 focus:border-indigo-400 focus:outline-none">
-          </label>
-          <label class="text-sm font-medium text-gray-700">Owner
-            <input [(ngModel)]="shop.owner" class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 focus:border-indigo-400 focus:outline-none">
-          </label>
-          <label class="text-sm font-medium text-gray-700">City
-            <input [(ngModel)]="shop.city" class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 focus:border-indigo-400 focus:outline-none">
-          </label>
-          <label class="text-sm font-medium text-gray-700">Barbers
-            <input [(ngModel)]="shop.barbers" type="number" min="0" class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 focus:border-indigo-400 focus:outline-none">
-          </label>
+        <div class="space-y-4">
+          <app-dashboard-table [columns]="shopDetailsColumns" [data]="shopDetailsRows"
+            (actionClicked)="openEditShopDialog()"></app-dashboard-table>
           <div class="flex flex-col gap-3 text-sm font-medium text-gray-700">
             <div>
               <p class="mb-1.5 h-4 whitespace-nowrap text-left">Shop Status</p>
@@ -186,13 +176,56 @@
         </div>
         <div class="mt-6 flex justify-end gap-2 border-t border-gray-100 pt-4">
           <button type="button" (click)="backToList()" class="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700">Back</button>
-          <button type="button" (click)="saveShopDetails()" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Save changes</button>
         </div>
         </ng-template>
         <app-barber-menu-form [isOpen]="isServiceFormOpen" [isEditMode]="isServiceEditMode" [service]="selectedService"
           (closed)="closeServiceForm()" (submitted)="saveShopService($event)"></app-barber-menu-form>
       </ng-container>
     </ng-template>
+  </section>
+</div>
+
+<div *ngIf="showDeleteShopDialog" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/50 p-4" (click)="cancelShopDelete()">
+  <section role="dialog" aria-modal="true" aria-labelledby="delete-shop-title" (click)="$event.stopPropagation()"
+    class="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
+    <h2 id="delete-shop-title" class="text-xl font-bold text-gray-900">Are you sure? you wanna delete this shop?</h2>
+    <p class="mt-2 text-sm text-gray-500">{{ shopToDelete?.name }} will be removed from the shops list.</p>
+    <p *ngIf="deleteShopError" class="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">Could not delete shop: {{ deleteShopError }}</p>
+    <div class="mt-6 flex justify-end gap-2">
+      <button type="button" [disabled]="deletingShop" (click)="cancelShopDelete()"
+        class="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50">No</button>
+      <button type="button" [disabled]="deletingShop" (click)="confirmShopDelete()"
+        class="rounded-xl bg-red-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-800 disabled:cursor-wait disabled:opacity-60">{{ deletingShop ? 'Deleting...' : 'Yes' }}</button>
+    </div>
+  </section>
+</div>
+
+<div *ngIf="showEditShopDialog" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/50 p-4" (click)="!updatingShop && (showEditShopDialog = false)">
+  <section role="dialog" aria-modal="true" aria-labelledby="edit-shop-title" (click)="$event.stopPropagation()"
+    class="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
+    <div class="mb-5 flex items-start justify-between">
+      <div>
+        <h2 id="edit-shop-title" class="text-xl font-bold text-gray-900">Edit Shop</h2>
+        <p class="mt-1 text-sm text-gray-500">Update {{ editingShop?.name }}'s details.</p>
+      </div>
+      <button type="button" aria-label="Close" [disabled]="updatingShop" (click)="showEditShopDialog = false" class="rounded-lg px-2 text-xl text-gray-500 hover:bg-gray-100 disabled:opacity-50">×</button>
+    </div>
+
+    <form (ngSubmit)="saveShopDetails()" class="space-y-4">
+      <label class="block text-sm font-medium text-gray-700">Shop name
+        <input name="editShopName" [(ngModel)]="editShopForm.name" required maxlength="100"
+          class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
+      </label>
+      <label class="block text-sm font-medium text-gray-700">Address
+        <input name="editShopAddress" [(ngModel)]="editShopForm.address" required maxlength="200"
+          class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
+      </label>
+      <p *ngIf="editShopError" class="rounded-xl bg-red-50 p-3 text-sm text-red-700">Could not update shop: {{ editShopError }}</p>
+      <div class="flex justify-end gap-2 border-t border-gray-100 pt-4">
+        <button type="button" [disabled]="updatingShop" (click)="showEditShopDialog = false" class="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50">Cancel</button>
+        <button type="submit" [disabled]="updatingShop" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60">{{ updatingShop ? 'Saving...' : 'Save' }}</button>
+      </div>
+    </form>
   </section>
 </div>
 
@@ -266,15 +299,15 @@
   </section>
 </div>
 
-<div *ngIf="showAddShopDialog" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/50 p-4" (click)="showAddShopDialog = false">
+<div *ngIf="showAddShopDialog" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/50 p-4" (click)="!addingShop && (showAddShopDialog = false)">
   <section role="dialog" aria-modal="true" aria-labelledby="add-shop-title" (click)="$event.stopPropagation()"
     class="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
     <div class="mb-5 flex items-start justify-between">
       <div>
         <h2 id="add-shop-title" class="text-xl font-bold text-gray-900">Add Shop</h2>
-        <p class="mt-1 text-sm text-gray-500">Add a sample shop to this UI preview.</p>
+        <p class="mt-1 text-sm text-gray-500">Create a shop on the platform.</p>
       </div>
-      <button type="button" aria-label="Close" (click)="showAddShopDialog = false" class="rounded-lg px-2 text-xl text-gray-500 hover:bg-gray-100">×</button>
+      <button type="button" aria-label="Close" [disabled]="addingShop" (click)="showAddShopDialog = false" class="rounded-lg px-2 text-xl text-gray-500 hover:bg-gray-100 disabled:opacity-50">×</button>
     </div>
 
     <form (ngSubmit)="addShop()" class="space-y-4">
@@ -282,23 +315,28 @@
         <input name="shopName" [(ngModel)]="newShop.name" required maxlength="80"
           class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
       </label>
-      <label class="block text-sm font-medium text-gray-700">Owner name
-        <input name="ownerName" [(ngModel)]="newShop.owner" required maxlength="80"
+      <label class="block text-sm font-medium text-gray-700">Address
+        <input name="shopAddress" [(ngModel)]="newShop.address" required maxlength="160" autocomplete="street-address"
           class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
       </label>
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <label class="block text-sm font-medium text-gray-700">City
-          <input name="city" [(ngModel)]="newShop.city" required maxlength="60"
-            class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
-        </label>
-        <label class="block text-sm font-medium text-gray-700">Barbers
-          <input name="barbers" [(ngModel)]="newShop.barbers" type="number" min="1" required
-            class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
-        </label>
+      <div class="text-sm font-medium text-gray-700">
+        <p class="mb-1.5">Shop Status</p>
+        <button type="button" (click)="newShop.isOpen = !newShop.isOpen" [attr.aria-pressed]="newShop.isOpen"
+          [attr.aria-label]="newShop.isOpen ? 'Close Shop' : 'Open Shop'"
+          class="relative h-8 w-24 overflow-hidden rounded-full p-1 shadow-sm transition-colors duration-300 ease-in-out md:h-10 md:w-28"
+          [ngClass]="newShop.isOpen ? 'bg-gradient-to-r from-green-500 to-green-400' : 'bg-gradient-to-r from-red-600 to-red-500'">
+          <span class="absolute left-1 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-gray-100 shadow-md transition-transform duration-300 ease-in-out"
+            [ngClass]="newShop.isOpen ? 'translate-x-16 md:translate-x-[4.5rem]' : 'translate-x-0'"></span>
+          <span class="absolute inset-0 flex items-center whitespace-nowrap text-[7px] font-bold text-white transition-all duration-300 ease-in-out md:text-[9px]"
+            [ngClass]="newShop.isOpen ? 'justify-start pl-3 md:pl-4' : 'justify-end pr-3 md:pr-4'">
+            {{ newShop.isOpen ? 'SHOP OPEN' : 'SHOP CLOSE' }}
+          </span>
+        </button>
       </div>
+      <p *ngIf="addShopError" class="rounded-xl bg-red-50 p-3 text-sm text-red-700">Could not create shop: {{ addShopError }}</p>
       <div class="flex justify-end gap-2 border-t border-gray-100 pt-4">
-        <button type="button" (click)="showAddShopDialog = false" class="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
-        <button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Add Shop</button>
+        <button type="button" [disabled]="addingShop" (click)="showAddShopDialog = false" class="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50">Cancel</button>
+        <button type="submit" [disabled]="addingShop" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60">{{ addingShop ? 'Creating...' : 'Add Shop' }}</button>
       </div>
     </form>
   </section>

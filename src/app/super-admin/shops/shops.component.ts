@@ -7,6 +7,8 @@ import { TestingService } from 'src/app/State/Customer/testing.service';
 import { BarberAdminService } from 'src/app/State/Barber-Admin/barber-admin.service';
 import { BarberAdminState } from 'src/app/State/Barber-Admin/barber-admin.reducer';
 import { BarberService } from 'src/app/State/Barber/barber.service';
+import { SuperAdminService } from 'src/app/State/Super-Admin/super-admin.service';
+import { SuperAdminState } from 'src/app/State/Super-Admin/super-admin.reducer';
 
 interface ShopRow {
   shopId?: number;
@@ -30,7 +32,14 @@ export class ShopsComponent implements OnInit, OnDestroy {
     { key: 'owner', label: 'Owner', type: 'text' },
     { key: 'city', label: 'Location', type: 'text' },
     { key: 'barbers', label: 'Barbers', type: 'text' },
-    { key: 'status', label: 'Status', type: 'status' }
+    { key: 'status', label: 'Status', type: 'status' },
+    { key: 'delete', label: 'Delete', type: 'action', variant: 'danger' }
+  ];
+  readonly shopDetailsColumns = [
+    { key: 'name', label: 'Shop Name', type: 'text' },
+    { key: 'address', label: 'Address', type: 'text' },
+    { key: 'status', label: 'Shop Status', type: 'status' },
+    { key: 'edit', label: 'Edit', type: 'action' }
   ];
   readonly barberColumns = [
     { key: 'name', label: 'Barber', type: 'barber' },
@@ -70,6 +79,16 @@ export class ShopsComponent implements OnInit, OnDestroy {
   readonly pageSize = 5;
 
   showAddShopDialog = false;
+  addingShop = false;
+  addShopError = '';
+  showEditShopDialog = false;
+  updatingShop = false;
+  editShopError = '';
+  editShopForm = { name: '', address: '' };
+  showDeleteShopDialog = false;
+  deletingShop = false;
+  deleteShopError = '';
+  shopToDelete: ShopRow | null = null;
   selectedShop: ShopRow | null = null;
   editingShop: ShopRow | null = null;
   showBarbers = false;
@@ -98,15 +117,16 @@ export class ShopsComponent implements OnInit, OnDestroy {
   isServiceEditMode = false;
   selectedService: any = null;
   private servicesSubscription?: Subscription;
-  newShop = { name: '', owner: '', city: '', barbers: 1 };
+  newShop = { name: '', address: '', isOpen: true };
   private shopSubscription = new Subscription();
 
   constructor(
     public testingService: TestingService,
     private shopService: ShopService,
-    private store: Store<{ shop: ShopState; barberAdmin: BarberAdminState }>,
+    private store: Store<{ shop: ShopState; barberAdmin: BarberAdminState; superAdmin: SuperAdminState }>,
     private barberAdminService: BarberAdminService,
-    private barberService: BarberService
+    private barberService: BarberService,
+    private superAdminService: SuperAdminService
   ) {}
 
   ngOnInit(): void {
@@ -176,6 +196,18 @@ export class ShopsComponent implements OnInit, OnDestroy {
     ];
   }
 
+  get shopDetailsRows(): any[] {
+    if (!this.editingShop) return [];
+    return [
+      {
+        name: this.editingShop.name,
+        address: this.editingShop.city,
+        status: this.editingShop.isOpen ? 'Active' : 'Closed',
+        edit: 'edit'
+      }
+    ];
+  }
+
   private mapShop(shop: any): ShopRow {
     const name = String(shop?.name ?? shop?.shopName ?? 'Unnamed shop');
     const owner = shop?.ownerName
@@ -185,6 +217,7 @@ export class ShopsComponent implements OnInit, OnDestroy {
       ?? '—';
     const city = shop?.city
       ?? shop?.address?.city
+      ?? (typeof shop?.address === 'string' ? shop.address : undefined)
       ?? shop?.location
       ?? '—';
     const explicitStatus = String(shop?.status ?? shop?.accountStatus ?? '').toLowerCase();
@@ -226,6 +259,49 @@ export class ShopsComponent implements OnInit, OnDestroy {
     this.editingShop = { ...shop };
     this.showBarbers = false;
     this.showServices = false;
+  }
+
+  handleShopTableAction(event: { action: string; row: ShopRow }): void {
+    if (event.action === 'delete') {
+      this.shopToDelete = event.row;
+      this.deleteShopError = '';
+      this.showDeleteShopDialog = true;
+    }
+  }
+
+  cancelShopDelete(): void {
+    if (this.deletingShop) return;
+    this.showDeleteShopDialog = false;
+    this.shopToDelete = null;
+    this.deleteShopError = '';
+  }
+
+  confirmShopDelete(): void {
+    const shopId = Number(this.shopToDelete?.shopId);
+    if (!shopId || this.deletingShop) return;
+
+    this.deletingShop = true;
+    this.deleteShopError = '';
+    this.superAdminService.deleteShop(shopId);
+    this.shopSubscription.add(
+      this.store.select((state) => state.superAdmin).pipe(
+        skip(1),
+        filter((state) => !state.loading),
+        take(1)
+      ).subscribe((state) => {
+        this.deletingShop = false;
+        if (state.error) {
+          this.deleteShopError = String(state.error);
+          return;
+        }
+
+        this.shops = this.shops.filter((shop) => shop.shopId !== shopId);
+        this.currentPage = Math.min(this.currentPage, this.pageCount);
+        this.showDeleteShopDialog = false;
+        this.shopToDelete = null;
+        this.shopService.getShops();
+      })
+    );
   }
 
   backToList(): void {
@@ -504,14 +580,6 @@ export class ShopsComponent implements OnInit, OnDestroy {
     );
   }
 
-  saveShopDetails(): void {
-    if (!this.selectedShop || !this.editingShop) return;
-    this.shops = this.shops.map((shop) => shop.shopId === this.selectedShop?.shopId
-      ? { ...this.editingShop! }
-      : shop);
-    this.selectedShop = { ...this.editingShop };
-  }
-
   toggleShopStatus(): void {
     if (!this.editingShop) return;
     this.editingShop.isOpen = !this.editingShop.isOpen;
@@ -520,25 +588,93 @@ export class ShopsComponent implements OnInit, OnDestroy {
     }
   }
 
+  openEditShopDialog(): void {
+    if (!this.editingShop) return;
+    this.editShopForm = {
+      name: this.editingShop.name,
+      address: this.editingShop.city
+    };
+    this.editShopError = '';
+    this.showEditShopDialog = true;
+  }
+
+  saveShopDetails(): void {
+    const shopId = Number(this.selectedShop?.shopId);
+    const name = this.editShopForm.name.trim();
+    const address = this.editShopForm.address.trim();
+    if (!shopId || !name || !address || this.updatingShop) return;
+
+    const payload = { name, address, isOpen: false };
+    this.updatingShop = true;
+    this.editShopError = '';
+    this.superAdminService.updateShop(shopId, payload);
+    this.shopSubscription.add(
+      this.store.select((state) => state.superAdmin).pipe(
+        skip(1),
+        filter((state) => !state.loading),
+        take(1)
+      ).subscribe((state) => {
+        this.updatingShop = false;
+        if (state.error) {
+          this.editShopError = String(state.error);
+          return;
+        }
+
+        const updatedShop = {
+          ...this.editingShop!,
+          name,
+          city: address,
+          isOpen: payload.isOpen,
+          status: payload.isOpen ? 'Active' : 'Closed',
+          initials: name.split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('')
+        };
+        this.shops = this.shops.map((shop) => shop.shopId === shopId ? updatedShop : shop);
+        this.selectedShop = { ...updatedShop };
+        this.editingShop = { ...updatedShop };
+        this.showEditShopDialog = false;
+        this.shopService.getShops();
+      })
+    );
+  }
+
   openAddShopDialog(): void {
-    this.newShop = { name: '', owner: '', city: '', barbers: 1 };
+    this.newShop = { name: '', address: '', isOpen: true };
+    this.addShopError = '';
     this.showAddShopDialog = true;
   }
 
   addShop(): void {
     const name = this.newShop.name.trim();
-    const owner = this.newShop.owner.trim();
-    const city = this.newShop.city.trim();
-    if (!name || !owner || !city) return;
+    const address = this.newShop.address.trim();
+    if (!name || !address || this.addingShop) return;
 
-    const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0].toUpperCase()).join('');
+    const payload = {
+      name,
+      address,
+      isOpen: Boolean(this.newShop.isOpen)
+    };
 
-    this.shops = [
-      { ...this.newShop, name, owner, city, status: 'Pending', isOpen: false, initials },
-      ...this.shops
-    ];
-    this.currentPage = 1;
-    this.showAddShopDialog = false;
+    this.addingShop = true;
+    this.addShopError = '';
+    this.superAdminService.createShop(payload);
+    this.shopSubscription.add(
+      this.store.select((state) => state.superAdmin).pipe(
+        skip(1),
+        filter((state) => !state.loading),
+        take(1)
+      ).subscribe((state) => {
+        this.addingShop = false;
+        if (state.error) {
+          this.addShopError = String(state.error);
+          return;
+        }
+
+        this.showAddShopDialog = false;
+        this.newShop = { name: '', address: '', isOpen: true };
+        this.currentPage = 1;
+        this.shopService.getShops();
+      })
+    );
   }
 
   trackByPage(_index: number, page: number): number {
