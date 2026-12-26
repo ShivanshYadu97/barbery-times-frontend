@@ -49,6 +49,16 @@ export class ShopsComponent implements OnInit, OnDestroy {
     { key: 'edit', label: 'Edit', type: 'action' },
     { key: 'delete', label: 'Delete', type: 'action', variant: 'danger' }
   ];
+  readonly serviceColumns = [
+    { key: 'id', label: 'ID', type: 'text' },
+    { key: 'name', label: 'Service Name', type: 'text' },
+    { key: 'priceDisplay', label: 'Price', type: 'text' },
+    { key: 'description', label: 'Description', type: 'text' },
+    { key: 'durationDisplay', label: 'Duration', type: 'text' },
+    { key: 'activeStatus', label: 'Active', type: 'status' },
+    { key: 'edit', label: 'Edit', type: 'action' },
+    { key: 'delete', label: 'Delete', type: 'action', variant: 'danger' }
+  ];
 
   shops: ShopRow[] = [];
   loading = false;
@@ -63,6 +73,7 @@ export class ShopsComponent implements OnInit, OnDestroy {
   selectedShop: ShopRow | null = null;
   editingShop: ShopRow | null = null;
   showBarbers = false;
+  showServices = false;
   barbers: any[] = [];
   barberLoading = false;
   barberError = '';
@@ -80,6 +91,13 @@ export class ShopsComponent implements OnInit, OnDestroy {
   editBarberForm = { name: '', email: '', phone: '' };
   deletingBarber = false;
   barberActionError = '';
+  services: any[] = [];
+  servicesLoading = false;
+  servicesError = '';
+  isServiceFormOpen = false;
+  isServiceEditMode = false;
+  selectedService: any = null;
+  private servicesSubscription?: Subscription;
   newShop = { name: '', owner: '', city: '', barbers: 1 };
   private shopSubscription = new Subscription();
 
@@ -114,6 +132,7 @@ export class ShopsComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.shopSubscription.unsubscribe();
     this.barberDetailSubscription?.unsubscribe();
+    this.servicesSubscription?.unsubscribe();
   }
 
   get cityOptions(): string[] {
@@ -206,6 +225,7 @@ export class ShopsComponent implements OnInit, OnDestroy {
     this.selectedShop = { ...shop };
     this.editingShop = { ...shop };
     this.showBarbers = false;
+    this.showServices = false;
   }
 
   backToList(): void {
@@ -216,6 +236,7 @@ export class ShopsComponent implements OnInit, OnDestroy {
   showShopBarbers(): void {
     if (!this.editingShop?.shopId) return;
     this.showBarbers = true;
+    this.showServices = false;
     this.selectedBarber = null;
     this.barberLoading = true;
     this.barberError = '';
@@ -230,6 +251,100 @@ export class ShopsComponent implements OnInit, OnDestroy {
       }));
     }));
     this.barberAdminService.getBarbersByShop(this.editingShop.shopId);
+  }
+
+  showShopServices(): void {
+    const shopId = Number(this.editingShop?.shopId);
+    if (!shopId) return;
+
+    this.showServices = true;
+    this.showBarbers = false;
+    this.selectedBarber = null;
+    this.servicesLoading = true;
+    this.servicesError = '';
+    this.servicesSubscription?.unsubscribe();
+
+    let previousServices: any[] | null = null;
+    this.servicesSubscription = this.store.select((state) => state.barberAdmin).subscribe((state) => {
+      this.services = (state.services ?? []).map((service: any) => this.mapService(service));
+      if (state.error) {
+        this.servicesError = String(state.error);
+        this.servicesLoading = false;
+      } else if (previousServices !== null && state.services !== previousServices) {
+        this.servicesLoading = false;
+      }
+      previousServices = state.services;
+    });
+
+    this.barberAdminService.getServicesByShop(shopId);
+  }
+
+  private mapService(service: any): any {
+    return {
+      ...service,
+      priceDisplay: `₹${service.price ?? 0}`,
+      durationDisplay: `${service.durationMinutes ?? 0} min`,
+      active: Boolean(service.active),
+      activeStatus: service.active ? 'Active' : 'Inactive'
+    };
+  }
+
+  backToShopDetails(): void {
+    this.showBarbers = false;
+    this.showServices = false;
+    this.selectedBarber = null;
+    this.servicesSubscription?.unsubscribe();
+  }
+
+  addShopService(): void {
+    this.isServiceEditMode = false;
+    this.selectedService = null;
+    this.isServiceFormOpen = true;
+  }
+
+  editShopService(service: any): void {
+    this.isServiceEditMode = true;
+    this.selectedService = service;
+    this.isServiceFormOpen = true;
+  }
+
+  closeServiceForm(): void {
+    this.isServiceFormOpen = false;
+    this.isServiceEditMode = false;
+    this.selectedService = null;
+  }
+
+  saveShopService(formData: any): void {
+    const shopId = Number(this.editingShop?.shopId);
+    if (!shopId) return;
+
+    const payload = {
+      shopId,
+      name: formData.name,
+      description: formData.description,
+      durationMinutes: formData.durationMinutes,
+      price: formData.price,
+      ...(this.isServiceEditMode ? { active: Boolean(this.selectedService?.active) } : {})
+    };
+
+    if (this.isServiceEditMode && this.selectedService) {
+      this.barberAdminService.updateService(this.selectedService.id, payload);
+    } else {
+      this.barberAdminService.createService(payload);
+    }
+
+    this.closeServiceForm();
+  }
+
+  handleShopServiceAction(event: { action: string; row: any }): void {
+    if (event.action === 'edit') {
+      this.editShopService(event.row);
+    } else if (event.action === 'delete') {
+      const serviceId = Number(event.row?.id);
+      if (serviceId) {
+        this.barberAdminService.deleteService(serviceId);
+      }
+    }
   }
 
   openBarberDetails(barber: any): void {

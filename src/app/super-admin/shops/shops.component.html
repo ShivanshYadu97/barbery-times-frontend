@@ -80,8 +80,9 @@
 
     <ng-template #shopDetails>
       <ng-container *ngIf="editingShop as shop">
-        <ng-container *ngIf="showBarbers; else shopEditor">
-          <button *ngIf="!selectedBarber" type="button" (click)="showBarbers = false" class="mb-3 text-sm font-semibold text-indigo-600">← Back to Shop Details</button>
+        <ng-container *ngIf="showBarbers || showServices; else shopEditor">
+          <ng-container *ngIf="showBarbers; else shopServicesView">
+          <button *ngIf="!selectedBarber" type="button" (click)="backToShopDetails()" class="mb-3 text-sm font-semibold text-indigo-600">← Back to Shop Details</button>
           <button *ngIf="selectedBarber" type="button" (click)="selectedBarber = null" class="mb-3 text-sm font-semibold text-indigo-600">← Back to Barbers</button>
           <h2 class="mb-1 text-xl font-bold text-gray-900">{{ shop.name }} · Barbers</h2>
           <p class="mb-4 text-sm text-gray-500">Barbers for shop #{{ shop.shopId }}</p>
@@ -94,6 +95,23 @@
             (actionClicked)="handleBarberAction($event)"></app-dashboard-table>
           <app-dashboard-table *ngIf="!selectedBarber && !barberDetailLoading && !barberLoading && !barberError && barbers.length" [columns]="barberColumns" [data]="barbers" [clickableRows]="true" (rowSelected)="openBarberDetails($event)"></app-dashboard-table>
           <p *ngIf="!barberLoading && !barberError && !barbers.length" class="py-8 text-center text-sm text-gray-500">No barbers found for this shop.</p>
+          </ng-container>
+
+          <ng-template #shopServicesView>
+            <button type="button" (click)="backToShopDetails()" class="mb-3 text-sm font-semibold text-indigo-600">← Back to Shop Details</button>
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="mb-1 text-xl font-bold text-gray-900">{{ shop.name }} · Services</h2>
+                <p class="text-sm text-gray-500">Services for shop #{{ shop.shopId }}</p>
+              </div>
+              <button type="button" (click)="addShopService()" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700">+ Add Service</button>
+            </div>
+            <p *ngIf="servicesLoading" class="py-8 text-center text-sm text-gray-500">Loading services...</p>
+            <p *ngIf="servicesError && !servicesLoading" class="rounded-xl bg-red-50 p-4 text-sm text-red-700">Could not load services: {{ servicesError }}</p>
+            <app-dashboard-table *ngIf="!servicesLoading && !servicesError && services.length" [columns]="serviceColumns" [data]="services"
+              (actionClicked)="handleShopServiceAction($event)"></app-dashboard-table>
+            <p *ngIf="!servicesLoading && !servicesError && !services.length" class="py-8 text-center text-sm text-gray-500">No services found for this shop yet.</p>
+          </ng-template>
         </ng-container>
         <ng-template #shopEditor>
         <div class="mb-5 flex items-center justify-between gap-3">
@@ -117,7 +135,7 @@
           <label class="text-sm font-medium text-gray-700">Barbers
             <input [(ngModel)]="shop.barbers" type="number" min="0" class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 focus:border-indigo-400 focus:outline-none">
           </label>
-          <div class="flex flex-wrap items-start gap-4 text-sm font-medium text-gray-700">
+          <div class="flex flex-col gap-3 text-sm font-medium text-gray-700">
             <div>
               <p class="mb-1.5 h-4 whitespace-nowrap text-left">Shop Status</p>
               <button type="button" (click)="toggleShopStatus()" [attr.aria-pressed]="shop.isOpen"
@@ -132,6 +150,7 @@
                 </span>
               </button>
             </div>
+            <div class="flex flex-wrap items-start gap-4">
             <div>
               <p class="mb-1.5 h-4 whitespace-nowrap text-left">Check All Barbers</p>
               <button type="button" (click)="showShopBarbers()"
@@ -146,6 +165,23 @@
                 +Add
               </button>
             </div>
+            </div>
+            <div class="flex flex-wrap items-start gap-4">
+            <div>
+              <p class="mb-1.5 h-4 whitespace-nowrap text-left">Check All Services</p>
+              <button type="button" (click)="showShopServices()"
+                class="h-8 rounded-xl border border-indigo-200 px-3 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-50 md:h-10 md:px-4 md:text-sm">
+                Show Services
+              </button>
+            </div>
+            <div>
+              <p class="mb-1.5 h-4 whitespace-nowrap text-left">Add Service</p>
+              <button type="button" (click)="addShopService()"
+                class="h-8 rounded-xl bg-indigo-600 px-3 text-xs font-semibold text-white transition hover:bg-indigo-700 md:h-10 md:px-4 md:text-sm">
+                +Add
+              </button>
+            </div>
+            </div>
           </div>
         </div>
         <div class="mt-6 flex justify-end gap-2 border-t border-gray-100 pt-4">
@@ -153,6 +189,8 @@
           <button type="button" (click)="saveShopDetails()" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Save changes</button>
         </div>
         </ng-template>
+        <app-barber-menu-form [isOpen]="isServiceFormOpen" [isEditMode]="isServiceEditMode" [service]="selectedService"
+          (closed)="closeServiceForm()" (submitted)="saveShopService($event)"></app-barber-menu-form>
       </ng-container>
     </ng-template>
   </section>
