@@ -45,7 +45,9 @@ export class ShopsComponent implements OnInit, OnDestroy {
     { key: 'phone', label: 'Phone', type: 'text' },
     { key: 'shiftActive', label: 'Shift Status', type: 'shift-toggle' },
     { key: 'shiftStartedAt', label: 'Shift Started At', type: 'date' },
-    { key: 'activeStatus', label: 'Active', type: 'text' }
+    { key: 'activeStatus', label: 'Active', type: 'text' },
+    { key: 'edit', label: 'Edit', type: 'action' },
+    { key: 'delete', label: 'Delete', type: 'action', variant: 'danger' }
   ];
 
   shops: ShopRow[] = [];
@@ -71,6 +73,13 @@ export class ShopsComponent implements OnInit, OnDestroy {
   addingBarber = false;
   addBarberError = '';
   newBarber = { name: '', email: '', phone: '' };
+  showEditBarberDialog = false;
+  updatingBarber = false;
+  editBarberError = '';
+  editingBarber: any = null;
+  editBarberForm = { name: '', email: '', phone: '' };
+  deletingBarber = false;
+  barberActionError = '';
   newShop = { name: '', owner: '', city: '', barbers: 1 };
   private shopSubscription = new Subscription();
 
@@ -287,6 +296,95 @@ export class ShopsComponent implements OnInit, OnDestroy {
         }
         this.showAddBarberDialog = false;
         this.showShopBarbers();
+      })
+    );
+  }
+
+  openEditBarberDialog(barber: any): void {
+    this.editingBarber = barber;
+    this.editBarberForm = {
+      name: String(barber.name ?? ''),
+      email: String(barber.email ?? ''),
+      phone: String(barber.phone ?? '')
+    };
+    this.editBarberError = '';
+    this.showEditBarberDialog = true;
+  }
+
+  submitBarberEdit(): void {
+    const barberId = Number(this.editingBarber?.id ?? this.editingBarber?.barberId);
+    if (!barberId || this.updatingBarber) return;
+
+    const payload = {
+      name: this.editBarberForm.name.trim(),
+      email: this.editBarberForm.email.trim(),
+      phone: this.editBarberForm.phone.trim(),
+      active: Boolean(this.editingBarber.active)
+    };
+    if (!payload.name || !payload.email || !payload.phone) return;
+
+    this.updatingBarber = true;
+    this.editBarberError = '';
+    this.barberAdminService.updateBarber(barberId, payload);
+    this.shopSubscription.add(
+      this.store.select((state) => state.barberAdmin).pipe(
+        skip(1),
+        filter((state) => !state.loading),
+        take(1)
+      ).subscribe((state) => {
+        this.updatingBarber = false;
+        if (state.error) {
+          this.editBarberError = String(state.error);
+          return;
+        }
+
+        const current = this.editingBarber;
+        const updated = state.barbers.find((item: any) => Number(item.id) === barberId);
+        const details = { ...current, ...(updated ?? payload), ...payload };
+        this.selectedBarber = [{
+          ...details,
+          initials: String(details.name ?? '').split(/\s+/).slice(0, 2).map((part: string) => part[0]?.toUpperCase()).join(''),
+          shiftActive: Boolean(details.shiftActive),
+          shiftStatus: details.shiftActive ? 'On-Shift' : 'Off-Shift',
+          activeStatus: details.active ? 'Yes' : 'No'
+        }];
+        this.showEditBarberDialog = false;
+      })
+    );
+  }
+
+  handleBarberAction(event: { action: string; row: any }): void {
+    if (event.action === 'edit') {
+      this.openEditBarberDialog(event.row);
+    } else if (event.action === 'delete') {
+      this.deactivateBarber(event.row);
+    }
+  }
+
+  deactivateBarber(barber: any): void {
+    const barberId = Number(barber.id ?? barber.barberId);
+    if (!barberId || this.deletingBarber) return;
+
+    this.deletingBarber = true;
+    this.barberActionError = '';
+    this.barberAdminService.deleteBarber(barberId);
+    this.shopSubscription.add(
+      this.store.select((state) => state.barberAdmin).pipe(
+        skip(1),
+        filter((state) => !state.loading),
+        take(1)
+      ).subscribe((state) => {
+        this.deletingBarber = false;
+        if (state.error) {
+          this.barberActionError = String(state.error);
+          return;
+        }
+
+        this.selectedBarber = (this.selectedBarber ?? []).map((item: any) =>
+          Number(item.id ?? item.barberId) === barberId
+            ? { ...item, active: false, activeStatus: 'No', shiftActive: false, shiftStatus: 'Off-Shift' }
+            : item
+        );
       })
     );
   }

@@ -88,8 +88,10 @@
           <p *ngIf="barberLoading" class="py-8 text-center text-sm text-gray-500">Loading barbers...</p>
           <p *ngIf="barberError && !barberLoading" class="rounded-xl bg-red-50 p-4 text-sm text-red-700">Could not load barbers: {{ barberError }}</p>
           <p *ngIf="barberDetailLoading" class="py-8 text-center text-sm text-gray-500">Loading barber details...</p>
+          <p *ngIf="barberActionError" class="mb-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">Could not update barber status: {{ barberActionError }}</p>
           <app-dashboard-table *ngIf="selectedBarber" [columns]="barberDetailColumns" [data]="selectedBarber"
-            (shiftToggled)="toggleBarberShift($event)"></app-dashboard-table>
+            (shiftToggled)="toggleBarberShift($event)"
+            (actionClicked)="handleBarberAction($event)"></app-dashboard-table>
           <app-dashboard-table *ngIf="!selectedBarber && !barberDetailLoading && !barberLoading && !barberError && barbers.length" [columns]="barberColumns" [data]="barbers" [clickableRows]="true" (rowSelected)="openBarberDetails($event)"></app-dashboard-table>
           <p *ngIf="!barberLoading && !barberError && !barbers.length" class="py-8 text-center text-sm text-gray-500">No barbers found for this shop.</p>
         </ng-container>
@@ -153,6 +155,41 @@
         </ng-template>
       </ng-container>
     </ng-template>
+  </section>
+</div>
+
+<div *ngIf="showEditBarberDialog" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/50 p-4" (click)="!updatingBarber && (showEditBarberDialog = false)">
+  <section role="dialog" aria-modal="true" aria-labelledby="edit-barber-title" (click)="$event.stopPropagation()"
+    class="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
+    <div class="mb-5 flex items-start justify-between">
+      <div>
+        <h2 id="edit-barber-title" class="text-xl font-bold text-gray-900">Edit Barber</h2>
+        <p class="mt-1 text-sm text-gray-500">Update {{ editingBarber?.name }}'s details.</p>
+      </div>
+      <button type="button" aria-label="Close" [disabled]="updatingBarber" (click)="showEditBarberDialog = false" class="rounded-lg px-2 text-xl text-gray-500 hover:bg-gray-100 disabled:opacity-50">×</button>
+    </div>
+
+    <form (ngSubmit)="submitBarberEdit()" class="space-y-4">
+      <label class="block text-sm font-medium text-gray-700">Name
+        <input name="editBarberName" [(ngModel)]="editBarberForm.name" required maxlength="100" autocomplete="name"
+          class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
+      </label>
+      <label class="block text-sm font-medium text-gray-700">Email
+        <input name="editBarberEmail" [(ngModel)]="editBarberForm.email" type="email" required maxlength="150" autocomplete="email"
+          class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
+      </label>
+      <label class="block text-sm font-medium text-gray-700">Phone
+        <input name="editBarberPhone" [(ngModel)]="editBarberForm.phone" type="tel" required maxlength="20" autocomplete="tel"
+          class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
+      </label>
+      <p *ngIf="editBarberError" class="rounded-xl bg-red-50 p-3 text-sm text-red-700">Could not update barber: {{ editBarberError }}</p>
+      <div class="flex justify-end gap-2 border-t border-gray-100 pt-4">
+        <button type="button" [disabled]="updatingBarber" (click)="showEditBarberDialog = false" class="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50">Cancel</button>
+        <button type="submit" [disabled]="updatingBarber" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60">
+          {{ updatingBarber ? 'Saving...' : 'Submit' }}
+        </button>
+      </div>
+    </form>
   </section>
 </div>
 

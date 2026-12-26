@@ -11,11 +11,13 @@ export class DashboardTableComponent {
   key: string;
   label: string;
   type?: string;
+  variant?: string;
 }[] = [];
 
   @Input() data: any[] = [];
   @Input() clickableRows = false;
   @Output() rowSelected = new EventEmitter<any>();
   @Output() shiftToggled = new EventEmitter<any>();
+  @Output() actionClicked = new EventEmitter<{ action: string; row: any }>();
 
 }

@@ -48,6 +48,15 @@
             {{ row[column.key] ?? '—' }}
           </span>
 
+          <button
+            *ngIf="column.type === 'action'"
+            type="button"
+            (click)="$event.stopPropagation(); actionClicked.emit({ action: column.key, row: row })"
+            class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition md:px-4 md:py-2 md:text-sm"
+            [ngClass]="column.variant === 'danger' ? 'border-red-700 bg-red-700 text-white hover:border-red-800 hover:bg-red-800' : 'border-indigo-700 bg-indigo-700 text-white hover:border-indigo-800 hover:bg-indigo-800'">
+            {{ column.label }}
+          </button>
+
           <!-- Date / time -->
           <span
             *ngIf="column.type === 'date'"
