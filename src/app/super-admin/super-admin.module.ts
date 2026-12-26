@@ -8,6 +8,7 @@ import { SuperAdminSidebarComponent } from './layout/sidebar/sidebar.component';
 import { SuperAdminHeaderComponent } from './layout/header/header.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { ShopsComponent } from './shops/shops.component';
+import { UsersComponent } from './users/users.component';
 import { FormsModule } from '@angular/forms';
 
 @NgModule({
@@ -16,7 +17,8 @@ import { FormsModule } from '@angular/forms';
     SuperAdminSidebarComponent,
     SuperAdminHeaderComponent,
     DashboardComponent,
-    ShopsComponent
+    ShopsComponent,
+    UsersComponent
   ],
   imports: [
     CommonModule,

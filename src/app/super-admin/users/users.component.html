@@ -1,0 +1,37 @@
+<div class="space-y-5 lg:space-y-6">
+  <section>
+    <h1 class="text-2xl font-bold text-gray-900">Users</h1>
+    <p class="mt-1 text-sm text-gray-500">Find a user and view the details returned by the platform.</p>
+  </section>
+
+  <section class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+    <form (ngSubmit)="findUser()" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <label class="min-w-0 flex-1 text-sm font-semibold text-gray-700">
+        Enter Mobile Number
+        <input name="phone" [(ngModel)]="phone" type="tel" autocomplete="tel" required
+          placeholder="e.g. 9876543210"
+          class="mt-1.5 h-11 w-full rounded-xl border border-gray-200 px-3 font-normal text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
+      </label>
+      <button type="submit" [disabled]="loading"
+        class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60">
+        {{ loading ? 'Finding...' : 'Find' }}
+      </button>
+    </form>
+  </section>
+
+  <p *ngIf="loading" class="rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">Searching for user...</p>
+  <p *ngIf="error && !loading" class="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{{ error }}</p>
+
+  <section *ngIf="!loading && !error && details.length" class="overflow-hidden rounded-2xl border border-gray-200 bg-white p-3 shadow-sm sm:p-5">
+    <div class="mb-4">
+      <h2 class="text-lg font-bold text-gray-900">User Details</h2>
+      <p class="mt-1 text-sm text-gray-500">Details returned for {{ phone.trim() }}.</p>
+    </div>
+    <app-dashboard-table [columns]="columns" [data]="details"></app-dashboard-table>
+  </section>
+
+  <section *ngIf="searched && !loading && !error && !details.length" class="rounded-2xl border border-gray-200 bg-white p-8 text-center">
+    <h2 class="font-semibold text-gray-800">No user found</h2>
+    <p class="mt-1 text-sm text-gray-500">No user details were returned for this mobile number.</p>
+  </section>
+</div>

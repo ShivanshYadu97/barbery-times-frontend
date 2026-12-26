@@ -19,7 +19,10 @@ import {
 export interface CustomerByPhoneResponse {
   exists: boolean;
   customerId?: number;
+  id?: number;
   name?: string;
+  email?: string | null;
+  phone?: string;
   message?: string;
 }
 
@@ -131,6 +134,14 @@ export class CustomerService {
         );
       })
     ).subscribe(action => this.store.dispatch(action));
+  }
+
+  // Find user by phone and return the complete API response to the caller.
+  getUserByPhone(phone: string) {
+    const url = `${BASE_API_URL}/api/users/by-phone`;
+    return this.http.get<any>(url, {
+      params: { phone }
+    });
   }
 
   // Create New Customer
