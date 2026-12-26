@@ -9,7 +9,6 @@ import { TestingService } from 'src/app/State/Customer/testing.service';
 export class SuperAdminSidebarComponent {
   readonly navItems = [
     { icon: '👥', label: 'Users' },
-    { icon: '💈', label: 'Barbers' },
     { icon: '✂️', label: 'Services' },
     { icon: '▥', label: 'Reports' },
     { icon: '⚙️', label: 'Settings' }

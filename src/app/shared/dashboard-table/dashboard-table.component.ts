@@ -16,5 +16,6 @@ export class DashboardTableComponent {
   @Input() data: any[] = [];
   @Input() clickableRows = false;
   @Output() rowSelected = new EventEmitter<any>();
+  @Output() shiftToggled = new EventEmitter<any>();
 
 }

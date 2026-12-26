@@ -4,6 +4,9 @@ import { Subscription } from 'rxjs';
 import { ShopService } from 'src/app/State/Shop/shop.service';
 import { ShopState } from 'src/app/State/Shop/shop.reducer';
 import { TestingService } from 'src/app/State/Customer/testing.service';
+import { BarberAdminService } from 'src/app/State/Barber-Admin/barber-admin.service';
+import { BarberAdminState } from 'src/app/State/Barber-Admin/barber-admin.reducer';
+import { BarberService } from 'src/app/State/Barber/barber.service';
 
 interface ShopRow {
   shopId?: number;
@@ -29,6 +32,21 @@ export class ShopsComponent implements OnInit, OnDestroy {
     { key: 'barbers', label: 'Barbers', type: 'text' },
     { key: 'status', label: 'Status', type: 'status' }
   ];
+  readonly barberColumns = [
+    { key: 'name', label: 'Barber', type: 'barber' },
+    { key: 'email', label: 'Email', type: 'text' },
+    { key: 'phone', label: 'Phone', type: 'text' },
+    { key: 'shiftStatus', label: 'Shift Status', type: 'status' }
+  ];
+  readonly barberDetailColumns = [
+    { key: 'id', label: 'ID', type: 'text' },
+    { key: 'name', label: 'Barber', type: 'barber' },
+    { key: 'email', label: 'Email', type: 'text' },
+    { key: 'phone', label: 'Phone', type: 'text' },
+    { key: 'shiftActive', label: 'Shift Status', type: 'shift-toggle' },
+    { key: 'shiftStartedAt', label: 'Shift Started At', type: 'date' },
+    { key: 'activeStatus', label: 'Active', type: 'text' }
+  ];
 
   shops: ShopRow[] = [];
   loading = false;
@@ -42,13 +60,22 @@ export class ShopsComponent implements OnInit, OnDestroy {
   showAddShopDialog = false;
   selectedShop: ShopRow | null = null;
   editingShop: ShopRow | null = null;
+  showBarbers = false;
+  barbers: any[] = [];
+  barberLoading = false;
+  barberError = '';
+  selectedBarber: any = null;
+  barberDetailLoading = false;
+  private barberDetailSubscription?: Subscription;
   newShop = { name: '', owner: '', city: '', barbers: 1 };
   private shopSubscription = new Subscription();
 
   constructor(
     public testingService: TestingService,
     private shopService: ShopService,
-    private store: Store<{ shop: ShopState }>
+    private store: Store<{ shop: ShopState; barberAdmin: BarberAdminState }>,
+    private barberAdminService: BarberAdminService,
+    private barberService: BarberService
   ) {}
 
   ngOnInit(): void {
@@ -73,6 +100,7 @@ export class ShopsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.shopSubscription.unsubscribe();
+    this.barberDetailSubscription?.unsubscribe();
   }
 
   get cityOptions(): string[] {
@@ -164,11 +192,62 @@ export class ShopsComponent implements OnInit, OnDestroy {
   openShop(shop: ShopRow): void {
     this.selectedShop = { ...shop };
     this.editingShop = { ...shop };
+    this.showBarbers = false;
   }
 
   backToList(): void {
     this.selectedShop = null;
     this.editingShop = null;
+  }
+
+  showShopBarbers(): void {
+    if (!this.editingShop?.shopId) return;
+    this.showBarbers = true;
+    this.selectedBarber = null;
+    this.barberLoading = true;
+    this.barberError = '';
+    this.shopSubscription.add(this.store.select((state) => state.barberAdmin).subscribe((state) => {
+      this.barberLoading = state.loading;
+      this.barberError = state.error ? String(state.error) : '';
+      this.barbers = (state.barbers ?? []).map((barber: any) => ({
+        ...barber,
+        barberId: Number(barber.id ?? barber.barberId),
+        initials: (barber.name ?? '').split(/\s+/).slice(0, 2).map((part: string) => part[0]?.toUpperCase()).join(''),
+        shiftStatus: barber.shiftActive ? 'On-Shift' : 'Off-Shift'
+      }));
+    }));
+    this.barberAdminService.getBarbersByShop(this.editingShop.shopId);
+  }
+
+  openBarberDetails(barber: any): void {
+    const barberId = Number(barber.id ?? barber.barberId);
+    if (!barberId) return;
+    this.barberDetailLoading = true;
+    this.selectedBarber = null;
+    this.barberDetailSubscription?.unsubscribe();
+    this.barberDetailSubscription = this.barberService.getBarberById(barberId).subscribe((details) => {
+      this.selectedBarber = details ? [{
+        ...details,
+        initials: String(details.name ?? '').split(/\s+/).slice(0, 2).map((part: string) => part[0]?.toUpperCase()).join(''),
+        shiftActive: Boolean(details.shiftActive),
+        shiftStatus: details.shiftActive ? 'On-Shift' : 'Off-Shift',
+        activeStatus: details.active ? 'Yes' : 'No'
+      }] : [];
+      this.barberDetailLoading = false;
+    });
+  }
+
+  toggleBarberShift(barber: any): void {
+    const barberId = Number(barber.id ?? barber.barberId);
+    if (!barberId) return;
+
+    const shiftActive = !barber.shiftActive;
+    this.barberService.updateBarberShift(barberId, shiftActive);
+    this.selectedBarber = (this.selectedBarber ?? []).map((item: any) =>
+      Number(item.id ?? item.barberId) === barberId
+        ? { ...item, shiftActive, shiftStatus: shiftActive ? 'On-Shift' : 'Off-Shift' }
+        : item
+    );
   }
 
   saveShopDetails(): void {
