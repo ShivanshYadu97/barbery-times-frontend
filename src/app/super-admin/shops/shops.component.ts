@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { Subscription } from 'rxjs';
+import { filter, skip, Subscription, take } from 'rxjs';
 import { ShopService } from 'src/app/State/Shop/shop.service';
 import { ShopState } from 'src/app/State/Shop/shop.reducer';
 import { TestingService } from 'src/app/State/Customer/testing.service';
@@ -67,6 +67,10 @@ export class ShopsComponent implements OnInit, OnDestroy {
   selectedBarber: any = null;
   barberDetailLoading = false;
   private barberDetailSubscription?: Subscription;
+  showAddBarberDialog = false;
+  addingBarber = false;
+  addBarberError = '';
+  newBarber = { name: '', email: '', phone: '' };
   newShop = { name: '', owner: '', city: '', barbers: 1 };
   private shopSubscription = new Subscription();
 
@@ -247,6 +251,43 @@ export class ShopsComponent implements OnInit, OnDestroy {
       Number(item.id ?? item.barberId) === barberId
         ? { ...item, shiftActive, shiftStatus: shiftActive ? 'On-Shift' : 'Off-Shift' }
         : item
+    );
+  }
+
+  openAddBarberDialog(): void {
+    this.newBarber = { name: '', email: '', phone: '' };
+    this.addBarberError = '';
+    this.showAddBarberDialog = true;
+  }
+
+  submitNewBarber(): void {
+    const shopId = Number(this.editingShop?.shopId);
+    if (!shopId || this.addingBarber) return;
+
+    const payload = {
+      name: this.newBarber.name.trim(),
+      email: this.newBarber.email.trim(),
+      phone: this.newBarber.phone.trim()
+    };
+    if (!payload.name || !payload.email || !payload.phone) return;
+
+    this.addingBarber = true;
+    this.addBarberError = '';
+    this.barberAdminService.createBarber(shopId, payload);
+    this.shopSubscription.add(
+      this.store.select((state) => state.barberAdmin).pipe(
+        skip(1),
+        filter((state) => !state.loading),
+        take(1)
+      ).subscribe((state) => {
+        this.addingBarber = false;
+        if (state.error) {
+          this.addBarberError = String(state.error);
+          return;
+        }
+        this.showAddBarberDialog = false;
+        this.showShopBarbers();
+      })
     );
   }
 
