@@ -8,9 +8,9 @@ export class TestingService {
 
   // Central UI test values. Update these values here to switch the test shop,
   // customer, barber, and profile labels used across the frontend.
-  readonly customerId = 2;
+  readonly customerId = 8;
   readonly shopId = 1;
-  readonly barberId = 1;
+  readonly barberId = 3;
 
   readonly customerName = 'Rahul';
   readonly shopName = "Sharma's Cuts";

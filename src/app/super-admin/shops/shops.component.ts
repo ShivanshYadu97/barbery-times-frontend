@@ -7,6 +7,7 @@ import { TestingService } from 'src/app/State/Customer/testing.service';
 import { BarberAdminService } from 'src/app/State/Barber-Admin/barber-admin.service';
 import { BarberAdminState } from 'src/app/State/Barber-Admin/barber-admin.reducer';
 import { BarberService } from 'src/app/State/Barber/barber.service';
+import { BarberState } from 'src/app/State/Barber/barber.reducer';
 import { SuperAdminService } from 'src/app/State/Super-Admin/super-admin.service';
 import { SuperAdminState } from 'src/app/State/Super-Admin/super-admin.reducer';
 
@@ -36,6 +37,7 @@ export class ShopsComponent implements OnInit, OnDestroy {
     { key: 'delete', label: 'Delete', type: 'action', variant: 'danger' }
   ];
   readonly shopDetailsColumns = [
+    { key: 'shopId', label: 'Shop ID', type: 'text' },
     { key: 'name', label: 'Shop Name', type: 'text' },
     { key: 'address', label: 'Address', type: 'text' },
     { key: 'status', label: 'Shop Status', type: 'status' },
@@ -56,7 +58,22 @@ export class ShopsComponent implements OnInit, OnDestroy {
     { key: 'shiftStartedAt', label: 'Shift Started At', type: 'date' },
     { key: 'activeStatus', label: 'Active', type: 'text' },
     { key: 'edit', label: 'Edit', type: 'action' },
-    { key: 'delete', label: 'Delete', type: 'action', variant: 'danger' }
+    { key: 'delete', label: 'Delete', type: 'action', variant: 'danger' },
+    { key: 'checkQueue', label: 'Check Queue', type: 'action', actionText: 'Check' }
+  ];
+  readonly customerQueueColumns = [
+    { key: 'id', label: 'Queue ID', type: 'text' },
+    { key: 'queuePosition', label: 'Queue Position', type: 'text' },
+    { key: 'customerId', label: 'Customer ID', type: 'text' },
+    { key: 'customerName', label: 'Customer Name', type: 'text' },
+    { key: 'barberId', label: 'Barber ID', type: 'text' },
+    { key: 'services', label: 'Services', type: 'text' },
+    { key: 'totalDurationMinutes', label: 'Service Duration (min)', type: 'text' },
+    { key: 'totalPrice', label: 'Total Price', type: 'text' },
+    { key: 'joinedAt', label: 'Joined At', type: 'date' },
+    { key: 'estimatedStartTime', label: 'Estimated Start', type: 'date' },
+    { key: 'serviceStartedAt', label: 'Service Started At', type: 'date' },
+    { key: 'status', label: 'Queue Status', type: 'text' }
   ];
   readonly serviceColumns = [
     { key: 'id', label: 'ID', type: 'text' },
@@ -99,6 +116,11 @@ export class ShopsComponent implements OnInit, OnDestroy {
   selectedBarber: any = null;
   barberDetailLoading = false;
   private barberDetailSubscription?: Subscription;
+  private queueSubscription?: Subscription;
+  customerQueue: any[] = [];
+  queueLoading = false;
+  queueError = '';
+  queueChecked = false;
   showAddBarberDialog = false;
   addingBarber = false;
   addBarberError = '';
@@ -123,7 +145,7 @@ export class ShopsComponent implements OnInit, OnDestroy {
   constructor(
     public testingService: TestingService,
     private shopService: ShopService,
-    private store: Store<{ shop: ShopState; barberAdmin: BarberAdminState; superAdmin: SuperAdminState }>,
+    private store: Store<{ shop: ShopState; barberAdmin: BarberAdminState; barber: BarberState; superAdmin: SuperAdminState }>,
     private barberAdminService: BarberAdminService,
     private barberService: BarberService,
     private superAdminService: SuperAdminService
@@ -152,6 +174,7 @@ export class ShopsComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.shopSubscription.unsubscribe();
     this.barberDetailSubscription?.unsubscribe();
+    this.queueSubscription?.unsubscribe();
     this.servicesSubscription?.unsubscribe();
   }
 
@@ -200,6 +223,7 @@ export class ShopsComponent implements OnInit, OnDestroy {
     if (!this.editingShop) return [];
     return [
       {
+        shopId: this.editingShop.shopId ?? '—',
         name: this.editingShop.name,
         address: this.editingShop.city,
         status: this.editingShop.isOpen ? 'Active' : 'Closed',
@@ -428,6 +452,10 @@ export class ShopsComponent implements OnInit, OnDestroy {
     if (!barberId) return;
     this.barberDetailLoading = true;
     this.selectedBarber = null;
+    this.customerQueue = [];
+    this.queueError = '';
+    this.queueLoading = false;
+    this.queueChecked = false;
     this.barberDetailSubscription?.unsubscribe();
     this.barberDetailSubscription = this.barberService.getBarberById(barberId).subscribe((details) => {
       this.selectedBarber = details ? [{
@@ -452,6 +480,42 @@ export class ShopsComponent implements OnInit, OnDestroy {
         ? { ...item, shiftActive, shiftStatus: shiftActive ? 'On-Shift' : 'Off-Shift' }
         : item
     );
+  }
+
+  checkBarberQueue(barber: any): void {
+    const shopId = Number(this.editingShop?.shopId);
+    const barberId = Number(barber?.id ?? barber?.barberId);
+    if (!shopId || !barberId) return;
+
+    this.queueSubscription?.unsubscribe();
+    this.queueLoading = true;
+    this.queueError = '';
+    this.queueChecked = false;
+    this.customerQueue = [];
+
+    this.queueSubscription = this.store.select((state) => state.barber).pipe(skip(1)).subscribe((state) => {
+      if (state.loading) return;
+
+      this.queueLoading = false;
+      if (state.error) {
+        this.queueError = String(state.error);
+        return;
+      }
+
+      this.customerQueue = (state.queue ?? []).map((customer: any) => ({
+        ...customer,
+        queuePosition: customer.queuePosition ?? '—',
+        customerId: customer.customerId ?? '—',
+        customerName: customer.customerName ?? '—',
+        services: customer.services ?? '—',
+        totalDurationMinutes: customer.totalDurationMinutes ?? '—',
+        totalPrice: customer.totalPrice == null ? '—' : `₹${customer.totalPrice}`,
+        status: customer.status ?? '—'
+      }));
+      this.queueChecked = true;
+    });
+
+    this.barberService.getBarberQueue(shopId, barberId);
   }
 
   openAddBarberDialog(): void {
@@ -545,6 +609,11 @@ export class ShopsComponent implements OnInit, OnDestroy {
   }
 
   handleBarberAction(event: { action: string; row: any }): void {
+    if (event.action === 'checkQueue') {
+      this.checkBarberQueue(event.row);
+      return;
+    }
+
     if (event.action === 'edit') {
       this.openEditBarberDialog(event.row);
     } else if (event.action === 'delete') {

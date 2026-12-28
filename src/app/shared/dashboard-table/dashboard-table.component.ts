@@ -12,6 +12,7 @@ export class DashboardTableComponent {
   label: string;
   type?: string;
   variant?: string;
+  actionText?: string;
 }[] = [];
 
   @Input() data: any[] = [];
